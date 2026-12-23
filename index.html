@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026-12-23 台股收盤盤勢戰情室 v2.0（Antigravity 雙軌完整版）</title>
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #10192b;
+  --card: #131d30;
+  --card2: #18253d;
+  --bd: #2a3a56;
+  --text: #e6ecf5;
+  --muted: #9fb0c8;
+  --amber: #f5a524;
+  --amber-bg: rgba(245,165,36,0.13);
+  /* 台股慣例：紅漲、綠跌 */
+  --up: #ff7b8a;
+  --up-bg: rgba(255,123,138,0.14);
+  --dn: #3ddc9b;
+  --dn-bg: rgba(61,220,155,0.14);
+  --sky: #5ec2f7;
+  --sky-bg: rgba(94,194,247,0.13);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(circle at 12% 0%, #162440 0%, var(--bg) 44%);
+  color: var(--text);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  font-size: 15.5px; line-height: 1.65;
+  overflow-x: hidden; overflow-y: auto; min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+.app-shell {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 1760px; min-height: 100vh;
+  margin: 0 auto; padding: 16px 18px 40px; gap: 14px;
+}
+.topbar {
+  background: linear-gradient(135deg, rgba(19,29,48,0.97), rgba(11,18,32,0.97));
+  border: 1px solid var(--bd); border-radius: 16px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.top-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.date-pill {
+  background: var(--amber); color: #0b1220; font-weight: 900; font-size: 14px;
+  padding: 5px 10px; border-radius: 9px; flex-shrink: 0; letter-spacing: 0.4px;
+}
+.brand h1 { margin: 0; font-size: 22px; line-height: 1.3; letter-spacing: 0.2px; }
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--bd); background: var(--card2); color: var(--text);
+  padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { border-color: var(--amber); color: #fff; transform: translateY(-1px); }
+.btn-amber { background: var(--amber); color: #0b1220; border-color: var(--amber); }
+.btn-amber:hover { background: #fbbf24; color: #0b1220; }
+
+.status-banner {
+  background: var(--amber-bg); border: 1px solid rgba(245,165,36,0.4);
+  color: #fde68a; border-radius: 10px; padding: 8px 13px; font-size: 13px;
+  line-height: 1.5;
+}
+.status-banner .up { font-weight: 800; }
+.status-banner .dn { font-weight: 800; }
+
+/* Podcast 抽屜預設收合 */
+.audio-drawer {
+  display: none; flex-direction: column; gap: 10px;
+  background: #0a1120; border: 1px solid var(--bd); border-radius: 12px; padding: 13px;
+}
+.audio-drawer.open { display: flex; }
+.audio-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+audio { width: 100%; height: 40px; outline: none; }
+
+.chip {
+  border: 1px solid var(--bd); background: var(--card); color: var(--muted);
+  padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: 0.15s; white-space: nowrap;
+}
+.chip:hover { border-color: var(--sky); color: var(--text); }
+.chip.active { background: var(--amber); color: #0b1220; border-color: var(--amber); font-weight: 800; }
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+}
+.kpi {
+  background: var(--card); border: 1px solid var(--bd); border-radius: 12px;
+  padding: 12px 14px; min-width: 0;
+}
+.kpi .lbl { font-size: 12px; color: var(--muted); }
+.kpi .val { font-size: 22px; font-weight: 900; margin-top: 2px; white-space: nowrap; }
+.kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.up { color: var(--up); }
+.dn { color: var(--dn); }
+.warn { color: var(--amber); }
+.info { color: var(--sky); }
+.up-bg { background: var(--up); }
+.dn-bg { background: var(--dn); }
+
+.tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+}
+.tab-btn {
+  background: var(--panel); border: 1px solid var(--bd); color: var(--muted);
+  padding: 11px 14px; border-radius: 11px; font-size: 14px; font-weight: 700;
+  cursor: pointer; text-align: left; transition: 0.15s; min-width: 0;
+}
+.tab-btn:hover { border-color: var(--sky); color: var(--text); }
+.tab-btn.active {
+  background: var(--amber); border-color: var(--amber); color: #0b1220; font-weight: 900;
+}
+
+.panel { display: none; gap: 14px; min-width: 0; }
+.panel.active { display: grid; }
+.p2a { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); }
+.p2 { grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); }
+.panel > *, .card, .col-stack, .mini-box { min-width: 0; }
+.col-stack { display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--bd); border-radius: 14px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+}
+.card h2 {
+  margin: 0; font-size: 16.5px; color: var(--amber); font-weight: 800;
+  border-bottom: 1px solid var(--bd); padding-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.card h3 { margin: 0; font-size: 14.5px; color: #f8fafc; }
+
+.one-liner {
+  font-size: 16px; line-height: 1.7; color: var(--text); margin: 0;
+}
+.callout {
+  border-radius: 11px; padding: 12px 14px; font-size: 14px; line-height: 1.6;
+  border: 1px solid var(--bd); background: var(--card2);
+}
+.callout-up { background: var(--up-bg); border-color: rgba(255,123,138,0.45); }
+.callout-dn { background: var(--dn-bg); border-color: rgba(61,220,155,0.45); }
+.callout-amber { background: var(--amber-bg); border-color: rgba(245,165,36,0.45); }
+.callout-sky { background: var(--sky-bg); border-color: rgba(94,194,247,0.45); }
+
+/* 類股冰火水平長條圖（左欄 >= 116px 防止「備」字孤立折行） */
+.br-list { display: flex; flex-direction: column; gap: 7px; }
+.br-row {
+  display: grid; grid-template-columns: 116px minmax(0, 1fr) 68px;
+  align-items: center; gap: 10px; font-size: 13px;
+}
+.br-lbl { color: var(--text); white-space: nowrap; font-weight: 600; }
+.br-track { height: 12px; background: #0c1424; border-radius: 6px; overflow: hidden; border: 1px solid #1f2d47; }
+.br-fill { height: 100%; border-radius: 6px; }
+.br-val { text-align: right; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 土洋對作 10 檔雙向長條圖 */
+.duel-list { display: flex; flex-direction: column; gap: 8px; }
+.duel-row {
+  display: grid; grid-template-columns: 118px minmax(0, 1fr);
+  align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(42,58,86,0.7);
+}
+.duel-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.duel-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.duel-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.duel-txt { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.duel-track { height: 8px; background: #0c1424; border-radius: 4px; overflow: hidden; }
+.duel-fill { height: 100%; border-radius: 4px; }
+
+/* 手風琴五大熱問 */
+details.qa {
+  background: var(--card2); border: 1px solid var(--bd); border-radius: 10px;
+  padding: 10px 13px;
+}
+details.qa summary {
+  cursor: pointer; font-weight: 800; font-size: 14.5px; color: #fde68a;
+  list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::after { content: "＋"; color: var(--amber); font-size: 16px; flex-shrink: 0; }
+details.qa[open] summary::after { content: "－"; }
+details.qa .qa-body { margin-top: 8px; font-size: 14px; color: var(--text); line-height: 1.65; border-top: 1px solid rgba(42,58,86,0.6); padding-top: 8px; }
+
+/* 三燈左側粗色條 */
+.lamp {
+  background: var(--card2); border: 1px solid var(--bd); border-radius: 10px;
+  padding: 11px 14px; border-left-width: 6px; font-size: 14px; line-height: 1.6;
+}
+.lamp-g { border-left-color: #3ddc9b; }
+.lamp-y { border-left-color: #f5a524; }
+.lamp-r { border-left-color: #ff7b8a; }
+
+.score-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 11px; background: var(--card2); border: 1px solid var(--bd); border-radius: 9px;
+  font-size: 13.5px;
+}
+.tag {
+  padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.tag-up { background: var(--up-bg); color: var(--up); border: 1px solid rgba(255,123,138,0.45); }
+.tag-dn { background: var(--dn-bg); color: var(--dn); border: 1px solid rgba(61,220,155,0.45); }
+.tag-y { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,165,36,0.45); }
+.tag-b { background: var(--sky-bg); color: var(--sky); border: 1px solid rgba(94,194,247,0.45); }
+
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td {
+  padding: 8px 9px; border-bottom: 1px solid rgba(42,58,86,0.75);
+  text-align: left; vertical-align: top; word-break: break-word;
+}
+th { background: #182642; color: #cbd5e1; font-weight: 700; position: sticky; top: 0; white-space: nowrap; }
+tr.stk-row { cursor: pointer; transition: 0.12s; }
+tr.stk-row:hover { background: rgba(94,194,247,0.12); }
+tr.stk-row.sel { background: rgba(245,165,36,0.18); }
+
+.poster-strip {
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.poster-thumb {
+  width: 128px; flex-shrink: 0; border-radius: 9px; border: 1px solid var(--bd);
+  cursor: zoom-in; display: block; transition: 0.15s;
+}
+.poster-thumb:hover { border-color: var(--amber); }
+
+.slider-box {
+  background: var(--card2); border: 1px solid var(--bd); border-radius: 12px; padding: 14px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+input[type=range] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+input[type=search] {
+  background: #0c1424; border: 1px solid var(--bd); color: var(--text);
+  border-radius: 9px; padding: 7px 12px; font-size: 13px; width: 100%; max-width: 280px;
+}
+
+.modal {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(4,7,14,0.92); align-items: center; justify-content: center;
+  padding: 20px; flex-direction: column; gap: 12px;
+}
+.modal.open { display: flex; }
+.modal img { max-height: 85vh; max-width: 92vw; border-radius: 10px; border: 1px solid var(--bd); }
+.footer-note {
+  font-size: 12.5px; color: var(--muted); text-align: center; padding-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p2a, .p2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .app-shell { padding: 12px 12px 32px; }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-strip .kpi:last-child { grid-column: 1 / -1; }
+  .tabs { grid-template-columns: minmax(0, 1fr); }
+  .brand h1 { font-size: 18px; }
+  .kpi .val { font-size: 19px; }
+  .br-row { grid-template-columns: 98px minmax(0, 1fr) 62px; font-size: 12px; }
+  .duel-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .poster-thumb { width: 92px; }
+  .stk-scroll { max-height: 360px !important; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="top-row">
+      <div class="brand">
+        <span class="date-pill">12/23</span>
+        <h1>跌 1,396 點失守三萬八：外資買超 103.9 億，主力全是換股</h1>
+      </div>
+      <div class="actions">
+        <button class="btn btn-amber" id="btnToggleAudio" type="button">🎧 收聽雙軌 Podcast</button>
+        <button class="btn" id="btnOpenPoster" type="button">🖼️ 9:16 全局總表</button>
+        <a class="btn" id="btnPdf" href="./brief.pdf" onerror="this.href='./台股重挫1396點失守三萬八三頁戰情版_20261223.pdf'" target="_blank" rel="noopener">📄 開啟三頁戰情 PDF</a>
+        <button class="btn" id="btnCopyLine" type="button">📋 複製 LINE 文案</button>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      資料更新至 <b>2026/12/23（三）21:55</b>｜已納入 21:30 美國核心 PCE（+0.2%）與 Q3 GDP 終值（4.3%）、立院國安基金 1 兆初審、16:00 央行台幣收升 33.096（12/23 融資完整明細待深夜結算）｜漲跌顏色：<span class="up">紅漲</span>、<span class="dn">綠跌</span>。
+    </div>
+
+    <!-- 預設收合，點擊頂部按鈕展開 -->
+    <div class="audio-drawer" id="audioDrawer">
+      <div class="audio-meta">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button class="chip active" id="trkDeep" type="button">🎧 深度對談版（19:57）</button>
+          <button class="chip" id="trkQuick" type="button">⚡ 通勤快報版（03:38）</button>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted)">倍速：</span>
+          <button class="chip active" data-rate="1" type="button">1x</button>
+          <button class="chip" data-rate="1.25" type="button">1.25x</button>
+          <button class="chip" data-rate="1.5" type="button">1.5x</button>
+          <a class="chip" id="dlAudio" href="./podcast.mp3" download>⬇ 下載音檔</a>
+        </div>
+      </div>
+      <audio id="podAudio" controls preload="metadata">
+        <source src="./podcast.mp3" type="audio/mpeg" />
+      </audio>
+      <div id="chapterBar" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="lbl">加權指數（TWSE）</div>
+        <div class="val dn">37,271.13</div>
+        <div class="hint">−1,396.36（−3.61%）</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">櫃買指數（TPEx）</div>
+        <div class="val dn">289.94</div>
+        <div class="hint">−14.07（−4.63%）</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">外資上市買賣超</div>
+        <div class="val up">+103.90 億</div>
+        <div class="hint">0056 / 00919 換股為主</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">外資台指期淨空單</div>
+        <div class="val">98,603 口</div>
+        <div class="hint">大減 6,563 口（破十萬）</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">跌停家數（上市櫃）</div>
+        <div class="val dn">55 檔</div>
+        <div class="hint">上市 187 漲・830 跌｜風控 9 分</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="t1" type="button">01｜首頁必看</button>
+    <button class="tab-btn" data-tab="t2" type="button">02｜籌碼真相與估值試算</button>
+    <button class="tab-btn" data-tab="t3" type="button">03｜個股查核（40 檔）＆ 券商分歧</button>
+    <button class="tab-btn" data-tab="t4" type="button">04｜明日紀律・PCE・更正與證據</button>
+  </nav>
+
+  <!-- TAB 01：首頁必看 -->
+  <section class="panel p2a active" id="t1">
+    <div class="col-stack">
+      <div class="card">
+        <h2>一句話</h2>
+        <p class="one-liner">
+          外資表面買超 <span class="up"><b>103.90 億</b></span>，實則幾乎都在承接 0056／00919 換股倒出的大型金融股（34.5 萬張），電子權值並未翻多。比較正面的是台指期淨空單跌破十萬口、新台幣收升 33.096，且 21:30 美國核心 PCE 月增 <b>+0.2%</b> 過關；明天看能否守住 <b>37,000</b> 並收復 <b>37,500</b>。
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>外資 103.9 億怎麼變成實質偏空？</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>項目（12/23 實盤）</th><th>外資動向</th><th>投信動向</th><th>結構解讀</th></tr></thead>
+            <tbody>
+              <tr><td><b>0056/00919 剔除金控</b><br><span style="font-size:11.5px;color:var(--muted)">華南 / 中信 / 兆豐金</span></td><td class="up"><b>+34.5 萬張</b><br>（逾百億元）</td><td class="dn"><b>−37.7 萬張</b><br>（被動倒貨）</td><td>純換股對敲，推升金控逆勢紅</td></tr>
+              <tr><td><b>主要 ETF 調節</b><br><span style="font-size:11.5px;color:var(--muted)">00406A / 0050 / 00981A</span></td><td class="dn"><b>−17.2 萬張</b></td><td>—</td><td>大舉提款指數與主動型 ETF</td></tr>
+              <tr><td><b>上市電子與整體</b><br><span style="font-size:11.5px;color:var(--muted)">台積/聯電/聯發科等</span></td><td class="dn">賣前五全外資<br>（台積連兩賣）</td><td>逢低回補廣達<br>聯電／台塑化</td><td><b>扣換股後外資未翻多電子</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-sky" style="font-size:13px">
+          <b>紅隊判讀</b>：對照韓股 <span class="up">+0.97%</span>、日經 <span class="up">+0.72%</span>，今日台股獨弱主因是 AI 供應鏈集中度高、S.6088 管制＋標普降評輝達，引爆投信帳損調節（69% 破成本）與高價股多殺多，並非外資恐慌匯出。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>12/23 日內怎麼走的（TWSE 官方）</h2>
+        <svg viewBox="0 0 520 210" style="width:100%;height:auto;background:#0a1120;border:1px solid #2a3a56;border-radius:12px">
+          <line x1="56" y1="36" x2="490" y2="36" stroke="#1e2d4a" stroke-dasharray="4 4"/>
+          <line x1="56" y1="96" x2="490" y2="96" stroke="#f5a524" stroke-dasharray="5 4" stroke-width="1.4"/>
+          <line x1="56" y1="158" x2="490" y2="158" stroke="#1e2d4a" stroke-dasharray="4 4"/>
+          <text x="8" y="40" fill="#9fb0c8" font-size="11">38,700</text>
+          <text x="8" y="100" fill="#f5a524" font-size="11" font-weight="bold">38,000</text>
+          <text x="8" y="162" fill="#9fb0c8" font-size="11">37,250</text>
+          <text x="58" y="192" fill="#9fb0c8" font-size="11">09:00</text>
+          <text x="195" y="192" fill="#9fb0c8" font-size="11">10:30</text>
+          <text x="330" y="192" fill="#9fb0c8" font-size="11">12:00</text>
+          <text x="458" y="192" fill="#9fb0c8" font-size="11">13:30</text>
+          <polyline fill="none" stroke="#3ddc9b" stroke-width="3.2"
+            points="66,38 110,56 158,76 202,94 252,118 302,132 348,144 400,152 446,160 482,158"/>
+          <circle cx="66" cy="38" r="5" fill="#f5a524"/>
+          <text x="76" y="30" fill="#fde68a" font-size="11.5" font-weight="bold">09:00 開/高 38,658</text>
+          <text x="208" y="88" fill="#f5a524" font-size="10.5">38,000 失守</text>
+          <circle cx="482" cy="158" r="5.5" fill="#3ddc9b"/>
+          <text x="322" y="175" fill="#a7f3d0" font-size="11.5" font-weight="bold">低 37,263・收 37,271（距低點僅 8 點）</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>類股冰火（12/23）＆ 9:16 總表</h2>
+        <div class="poster-strip">
+          <img class="poster-thumb" id="posterThumb" src="./summary-9x16.png" onerror="this.onerror=null;this.src='./00_總表_20261223_台股重挫1396點失守三萬八_全局一圖看懂.png'" alt="9:16 全局總表縮圖" />
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13px;color:var(--muted)">點擊左側縮圖可放大預覽與下載（含外資換股 vs 類股長條圖、紅漲綠跌配色）。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-amber" href="./summary-9x16.png" download="20261223_台股全局總表_9x16.png">⬇ 下載 9:16 PNG</a>
+              <button class="btn" id="btnOpenPoster2" type="button">放大檢視</button>
+            </div>
+          </div>
+        </div>
+        <div class="br-list">
+          <div class="br-row">
+          <div class="br-lbl">生技醫療</div>
+          <div class="br-track">
+            <div class="br-fill up-bg" style="width:62.6%"></div>
+          </div>
+          <div class="br-val up">+4.36%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">塑化類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:6.0%"></div>
+          </div>
+          <div class="br-val dn">-0.39%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">食品類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:6.0%"></div>
+          </div>
+          <div class="br-val dn">-0.40%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">營建類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:6.2%"></div>
+          </div>
+          <div class="br-val dn">-0.43%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">金融保險</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:14.4%"></div>
+          </div>
+          <div class="br-val dn">-1.00%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">紡織纖維</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:16.8%"></div>
+          </div>
+          <div class="br-val dn">-1.17%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">造紙類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:23.0%"></div>
+          </div>
+          <div class="br-val dn">-1.60%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">泥窯類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:33.3%"></div>
+          </div>
+          <div class="br-val dn">-2.32%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">臺灣資訊科技</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:60.2%"></div>
+          </div>
+          <div class="br-val dn">-4.19%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">機電類股</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:61.5%"></div>
+          </div>
+          <div class="br-val dn">-4.28%</div>
+        </div>
+<div class="br-row">
+          <div class="br-lbl">電子零組件</div>
+          <div class="br-track">
+            <div class="br-fill dn-bg" style="width:100.0%"></div>
+          </div>
+          <div class="br-val dn">-6.96%</div>
+        </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>昨日三燈與盤前預判計分板（誠實復盤）</h2>
+        <div class="score-row"><span><b>昨日加權防線</b>｜綠 ≥38,759・紅 &lt;38,549 → 實收 37,271</span><span class="tag tag-dn">錯・紅燈準</span></div>
+        <div class="score-row"><span><b>昨日外資籌碼</b>｜止賣且空單不增 → +103.9億・-6,563口</span><span class="tag tag-up">對・含換股</span></div>
+        <div class="score-row"><span><b>昨日櫃買載板</b>｜櫃買守 300 載板止跌 → 289.9・雙跌停</span><span class="tag tag-dn">錯・勿盲接準</span></div>
+        <div class="score-row"><span><b>今晨雷達假說</b>｜加權 38,000~38,650 / 台積 2,060~2,140</span><span class="tag tag-y">對一錯一</span></div>
+        <div class="callout callout-amber" style="font-size:13px">
+          <b>看錯主因檢討</b>：① 過度依賴夜盤下影線，嚴重低估內資投信帳損與高價股停損連鎖幅度；② 錯將「暴跌」直覺等同「外資大賣」，忽略外資早在前一日佈局空單、今日逢低回補。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>五大熱問（點擊展開）</h2>
+        <details class="qa"><summary>Q1｜外資買超 103.9 億、台幣還升值，為何大盤照樣暴跌 1,396 點？</summary><div class="qa-body">因為外資接走 0056／00919 換股倒出的華南、中信、兆豐金 34.5 萬張，同時還在賣 00406A、0050 與台積電。砸盤主力是投信（上市 −77.2 億）、自營（−58.8 億）、上櫃外資（−44.8 億）與融資踩踏。</div></details>
+        <details class="qa"><summary>Q2｜OTC 風控急跳 9 分（建議 0～30%），明天該搶反彈還是停損？</summary><div class="qa-body">台灣 VIX 飆至 <b>39.14</b>、恐慌度 90、站上 200 日線剩 15.3%。先別盲接刀，明天看<b>守 37,000、收 37,500、跌停 ≤10 家、創意與世芯開板</b>四項訊號再評估風險水位。</div></details>
+        <details class="qa"><summary>Q3｜立院初審國安基金倍增至 1 兆元，能立刻止跌嗎？</summary><div class="qa-body">財委會初審免協商拚年底三讀，取消銀行 2,000 億借款上限、四大基金 3,000 億備而不用，強化第 10 次護盤信心。但護盤目的是<b>穩秩序而非拉抬追高</b>，仍須看市場自身籌碼落底。</div></details>
+        <details class="qa"><summary>Q4｜為何韓股 +0.97%、日經 +0.72% 都漲，只有台股跌最重？</summary><div class="qa-body">台股 AI 供應鏈集中度高，美國 S.6088 管制法案將設備維修與遠端算力納管，加上標普降評輝達 AA→AA-、小摩首度下修 CoWoS 預估，引爆高價 ASIC／載板／光通訊集體踩踏。</div></details>
+        <details class="qa"><summary>Q5｜21:30 美國核心 PCE 開獎了，算利多還是利空？</summary><div class="qa-body">BEA 官方：11 月核心 PCE 月增 <b>+0.2%</b>（符預期、低於前值 0.3%，<b>解除 ≥0.25% 紅燈警報</b>）、年增 3.4%；Q3 GDP 終值 4.3%。10Y 債息持穩 5.01%~5.02%、美股期貨小紅（S&amp;P +0.15%~0.20%、那指 100 +0.28%），落於 <b>🟡 黃燈偏溫和</b>。</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 02：籌碼真相與估值試算 -->
+  <section class="panel p2" id="t2">
+    <div class="col-stack">
+      <div class="card">
+        <h2>三大法人官方明細（12/23，TWSE / TPEx）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>市場</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr></thead>
+            <tbody>
+              <tr><td><b>上市（億元）</b></td><td class="up"><b>+103.90</b></td><td class="dn"><b>−77.19</b></td><td class="dn">−58.75</td><td class="dn"><b>−32.04</b></td></tr>
+              <tr><td><b>上櫃（億元）</b></td><td class="dn"><b>−44.80</b></td><td class="dn">−5.27</td><td class="dn">−10.08</td><td class="dn"><b>−60.15</b></td></tr>
+              <tr><td><b>上市櫃合計</b></td><td class="up">+59.10</td><td class="dn">−82.46</td><td class="dn">−68.83</td><td class="dn"><b>−92.19</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>外資與投信，方向幾乎相反（10 檔土洋對作）</h2>
+        <div style="font-size:12.5px;color:var(--muted)">左欄：外資　｜　右欄：投信　（<span class="up">紅＝買超</span>、<span class="dn">綠＝賣超</span>）</div>
+        <div class="duel-list">
+          <div class="duel-row">
+          <div class="duel-name">華南金 2880</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +139.8K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:100%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 換股賣出</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">中信金 2891</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +110.1K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:79%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 -133.0K 張</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:95%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">兆豐金 2886</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +95.0K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:68%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 -104.0K 張</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:74%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">永豐金 2890</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +28.2K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:25%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 換股賣出</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:35%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">台塑化 6505</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt dn">外 -27.0K 張</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:38%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt up">投 +28.4K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:42%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">聯電 2303</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt dn">外 -24.4K 張</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:35%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt up">投 +20.4K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:32%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">廣達 2382</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt dn">外 偏空調節</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:18%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt up">投 +15.4K 張</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:28%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">威剛 3260(櫃)</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt dn">外 -3.17 億</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:22%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt up">投 +12.13 億</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:62%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">旺矽 6223(櫃)</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +16.46 億</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:80%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 -10.23 億</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:54%"></div></div>
+            </div>
+          </div>
+        </div>
+<div class="duel-row">
+          <div class="duel-name">鈊象 3293(櫃)</div>
+          <div class="duel-bars">
+            <div class="duel-side">
+              <span class="duel-txt up">外 +10.11 億</span>
+              <div class="duel-track"><div class="duel-fill up-bg" style="width:52%"></div></div>
+            </div>
+            <div class="duel-side">
+              <span class="duel-txt dn">投 -10.37 億</span>
+              <div class="duel-track"><div class="duel-fill dn-bg" style="width:55%"></div></div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>19:07 籌碼分點揭密（三大權值＋8 家自選大戶）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>標的</th><th>買超主力</th><th>賣超主力</th><th>訊號解讀</th></tr></thead>
+            <tbody>
+              <tr><td><b>2330 台積電</b></td><td>臺銀證券 +2,348 張(48.8億)<br>永豐金-匯立 +1,693 張<br>富邦總 +12.1億｜自選 5 家買</td><td>賣超前五全外資：<br>小摩 −2,914 張(61億)<br>大摩 −2,170 / 瑞銀 −882</td><td>官股連兩日撐盤<br>均價全高於收盤</td></tr>
+              <tr><td><b>2454 聯發科</b></td><td>臺銀證券獨撐 +699 張<br>(24.9億，第 2 名 7.6 倍)</td><td>前五全本土：華南永昌 −328<br>富邦總 −11.2 億 / 國泰總 −4.6 億</td><td>內資總公司續賣<br>跌幅大於加權</td></tr>
+              <tr><td><b>2317 鴻海</b></td><td>永豐金單點掃 +10,550 張<br>(23.2 億，遠超他家)</td><td>美林 −2,497 張（翻賣）<br>高盛 −2,179 張（翻賣）</td><td>相對抗跌<br>特定買盤承接</td></tr>
+              <tr><td><b>單檔大額</b><br><span style="font-size:11px;color:var(--muted)">獲利榜停 12/22</span></td><td>富邦總買啟碁 +11.6 億<br>富邦總買威剛 +5.4 億</td><td>富邦總賣南亞 −44.5 億<br>富邦新店賣世芯 −9.2 億</td><td>南亞連兩日巨賣<br>世芯分點重砍</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>期貨、匯率、風控與情緒總表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指標</th><th>12/23 數值</th><th>變動 / 拆解</th></tr></thead>
+            <tbody>
+              <tr><td>台指期近月 TX</td><td>37,391 點</td><td><span class="dn">−1,535</span>｜正價差 <b>+119.87 點</b></td></tr>
+              <tr><td>外資台指期淨空</td><td>−98,603 口</td><td><span class="up">大減 6,563 口</span>（破十萬關卡）</td></tr>
+              <tr><td>台灣 VIX / P/C OI</td><td>39.14 / 45.46%</td><td>期交所官方 13:45｜偏空高波動</td></tr>
+              <tr><td>OTC 大盤風控</td><td class="warn"><b>9 分（極端空頭）</b></td><td>4→4→4→4→9｜建議持股 0～30%<br><span style="font-size:11.5px;color:var(--muted)">OTC+3｜破MA60+2｜P/C+2｜MACD+1｜破MA20+1｜台幣0</span></td></tr>
+              <tr><td>新台幣 16:00 收盤</td><td class="up">33.096 元</td><td>升值 2.4 分（午盤 33.143 反轉升）</td></tr>
+              <tr><td>ToAlpha 恐慌度</td><td class="warn">90（恐慌）</td><td>84→90｜站上 200 日線剩 15.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-amber" style="font-size:13.5px">
+          <b>融資警戒與新制緩衝（最新完整口徑 12/22；12/23 待深夜更新）</b><br>
+          12/22 上市融資 <b>4,243.33 億</b>（全市場 5,566 億，逆增 +10.83 億；散戶攤平欣興 +821 張、追價上銀 +716 張），有 212 檔低於 130%。<b>金管會自 11/24 起已將整戶追繳門檻由 130% 調降至 120%</b>，120%~130% 部位具緩衝；投信 265 檔中 182 檔（69%）跌破成本（帳損 −3,296 億）。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>估值雙滑桿：EPS × 本益比（僅供情境試算，非目標價）</h2>
+        <div id="valTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div class="slider-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+            <div style="font-size:15px;font-weight:900" id="vmTitle">5274 信驊</div>
+            <div style="font-size:12.5px;color:var(--muted)" id="vmCloseNote">—</div>
+          </div>
+          <div class="slider-row">
+            <label>假設 2027F EPS：<b id="lblEps" class="warn">333 元</b></label>
+            <input type="range" id="rngEps" min="260" max="420" step="1" value="333" />
+          </div>
+          <div class="slider-row">
+            <label>假設本益比（PE）：<b id="lblPe" class="info">50 倍</b></label>
+            <input type="range" id="rngPe" min="25" max="65" step="1" value="50" />
+          </div>
+          <div class="callout" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>試算價格：<b id="vmCalc" style="font-size:22px;color:#fff">16,650 元</b></div>
+            <span id="vmDiff" class="tag tag-up">對照現價 +56.8%</span>
+          </div>
+          <div id="vmRangeNote" style="font-size:12.5px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 03：個股查核器（40 檔）＆ 券商分歧 -->
+  <section class="panel p2" id="t3">
+    <div class="col-stack">
+      <div class="card">
+        <h2>個股查核器（40 檔官方／公開資料）</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <div id="catFilters" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+          <input type="search" id="stkSearch" placeholder="搜尋代號或名稱（如 2330、上詮、信驊）" />
+        </div>
+        <div class="table-wrap stk-scroll" style="max-height:560px;overflow-y:auto">
+          <table>
+            <thead><tr><th>個股</th><th>收盤</th><th>漲跌</th><th>籌碼 / 關鍵註記</th></tr></thead>
+            <tbody id="stkBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>紅隊盯盤卡（連動左側點選）</h2>
+        <div id="stkDetail" class="callout callout-amber">請點選左側任一個股列檢視官方明細、籌碼與明日觀察條件。</div>
+      </div>
+
+      <div class="card">
+        <h2>券商評等分歧（12/23 報告｜5 檔核心）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>標的</th><th>偏多 / 樂觀</th><th>保守 / 下修</th><th>紅隊數字稽核</th></tr></thead>
+            <tbody>
+              <tr><td><b>5274 信驊</b></td><td>永豐買進 16,650<br>美系 12 月初 22,000</td><td>瑞銀中立 10,000<br>(EPS 332.77 相近)</td><td>差 <b>2.2 倍</b>！永豐誤植淨利年增 107%(應 113.8%)、H1/H2 相反</td></tr>
+              <tr><td><b>1795 美時</b></td><td>凱基目標價 500<br>LP757 獲 FDA 藥證</td><td>統一上調至 225</td><td>差 <b>2.2 倍</b>；大盤急殺壓抑首日漲幅僅 +1.39%</td></tr>
+              <tr><td><b>7795 長廣</b></td><td>國泰維持買進<br>2027E EPS 18.03</td><td><b>540→266 腰斬</b><br>未說明下修原因</td><td>15×18.03=270.45 算式不合；FCF −6.09 億</td></tr>
+              <tr><td><b>6291 沛亨</b></td><td>光纖缺口至 2028<br>併建毅切 MPO/LC</td><td>統一降中立 <b>600→250</b><br>(下修 58%)</td><td>空間 +10.13% 已跨自家買進邊界定義</td></tr>
+              <tr><td><b>6446 藥華藥</b></td><td>凱基 1,575→1,925<br>11 月營收連五創高</td><td>（面板/載板同日降評：<br>友達 18 / 群創 30）</td><td>景碩美銀 1,000→800；資金撤硬體轉生技</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>大盤與名家交鋒</h2>
+        <div class="callout" style="font-size:13.5px">
+          <b>大盤後市撕裂</b>：凱基盤後判「反彈格局結束，先看 36,947 缺口」 vs 國票盤前看 40,600、統一看守 5 日線戰四萬（12/23 收盤已失守 5/10/20 日線）。
+        </div>
+        <div class="callout" style="font-size:13.5px">
+          <b>MimiVsJames</b>：核心 PCE 月增若壓 0.2% 以下年底可喘氣（<b>今晚實開 +0.2% 達標</b>），但年增 3.4% 仍讓明年 Q1 升息預期偏硬。
+        </div>
+        <div class="callout" style="font-size:13.5px">
+          <b>認真思考 vs SteadyAlpha</b>：前者指 12/22 標普約 300 檔漲、「跌的是 AI 非全市場」；後者警示輝達轉混合租賃＋小摩首度下修 CoWoS，AI 進入現金流防禦期。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 04：明日紀律・PCE・更正與證據 -->
+  <section class="panel p2" id="t4">
+    <div class="col-stack">
+      <div class="card">
+        <h2>12/24（四）收盤三燈（週五台美休市）</h2>
+        <div class="lamp lamp-g"><b style="color:#3ddc9b">🟢 綠燈｜止跌修復</b><br>盤中守 <b>37,000</b> 且收 ≥<b>37,500</b>、上市跌停縮至 ≤<b>10 家</b>；外資上市續買且期貨空單降破 <b>95,000 口</b>、投信賣超 &lt;30 億；櫃買站 293、台積守 2,050、ABF 三雄與創意/世芯全開板。</div>
+        <div class="lamp lamp-y"><b style="color:#f5a524">🟡 黃燈｜區間測底（目前暫估）</b><br>37,000～37,500 區間換手、跌停收斂至 11～19 家；今晚 PCE 已過關但 10Y 債息仍在 5% 上方，節前量縮保留彈性。</div>
+        <div class="lamp lamp-r"><b style="color:#ff7b8a">🔴 紅燈｜續弱避險</b><br>收破 <b>37,000</b>（下探 36,947 缺口）或跌停仍 ≥<b>20 家</b>；外資上市轉賣 ≥100 億或空單重返 ≥100,000 口；創意/世芯續鎖跌停。</div>
+      </div>
+
+      <div class="card">
+        <h2>明天三個觀察點</h2>
+        <div class="score-row"><span><b>01｜止跌不破低</b>：守 37,000、收 37,500、跌停 ≤10 家</span><span class="tag tag-y">必看</span></div>
+        <div class="score-row"><span><b>02｜籌碼真接力</b>：外資續買（扣換股觀察電子）＋空單 &lt;9.5 萬口</span><span class="tag tag-y">必看</span></div>
+        <div class="score-row"><span><b>03｜高價股開板</b>：創意、世芯、景碩、南電不續鎖跌停</span><span class="tag tag-y">必看</span></div>
+      </div>
+
+      <div class="card">
+        <h2>✅ 21:30 美國 PCE &amp; Q3 GDP 官方開獎（BEA）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指標</th><th>實際公布</th><th>預期 / 前值</th><th>判讀</th></tr></thead>
+            <tbody>
+              <tr><td><b>核心 PCE 月增率</b></td><td class="up"><b>+0.2%</b></td><td>0.2% / 0.3%</td><td>踩線過關・解除 ≥0.25% 紅燈</td></tr>
+              <tr><td>核心 PCE 年增率</td><td><b>3.4%</b></td><td>3.3~3.4% / 3.3%</td><td>2023 底以來高・仍具黏性</td></tr>
+              <tr><td>整體 PCE（月／年）</td><td>+0.1% / 3.8%</td><td>+0.1% / 3.9%</td><td>油價回落壓低月增</td></tr>
+              <tr><td>個人支出／所得</td><td>+0.4% / +0.3%</td><td>儲蓄率 4.2%</td><td>消費韌性穩</td></tr>
+              <tr><td>Q3 實質 GDP 終值</td><td><b>4.3%</b></td><td>4.3% / 4.3%</td><td>企業獲利上修至 +4.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>更正與查核紀錄</h2>
+        <div class="callout callout-sky" style="font-size:13px">
+          • <b>新台幣收盤修正</b>：盤後初版引述午盤 33.143（貶 2.3 分），已依央行 16:00 正式收盤更正為 <b>33.096 元（升值 2.4 分）</b>。<br>
+          • <b>追繳門檻補正</b>：12/22 統計仍常引述 130% 追繳線（212 檔低於 130%），已補註金管會自 <b>11/24 起將整戶追繳門檻調降至 120%</b>，120%~130% 具緩衝。<br>
+          • <b>待深夜更新項</b>：12/23 完整上市櫃融資餘額與分點獲利榜（目前停 12/22），保留口徑標註不混用。
+        </div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>行事曆（台北時間）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日期時間</th><th>事件</th><th>關鍵焦點</th></tr></thead>
+            <tbody>
+              <tr><td><b>12/23 21:30 ✅</b></td><td>美國 11 月 PCE / Q3 GDP</td><td>核心月增 +0.2%・GDP 4.3% 已開獎</td></tr>
+              <tr><td><b>12/23 22:30</b></td><td>美股現貨開盤</td><td>觀察費半、台積 ADR、COHR/LITE</td></tr>
+              <tr><td><b>12/24 09:05</b></td><td>日本央行總裁植田和男談話</td><td>關注日圓 161.64 與升息訊號</td></tr>
+              <tr><td><b>12/24（四）</b></td><td>本週台股最後交易日</td><td>美股平安夜台北 12/25 02:00 提前收</td></tr>
+              <tr><td><b>12/25（五）</b></td><td>行憲紀念日（台美雙休）</td><td>留意節前降槓桿與流動性</td></tr>
+              <tr><td><b>12/31（四）</b></td><td>2026 年封關日</td><td>年底作帳與跨年資金調整</td></tr>
+              <tr><td><b>2027/01/03</b></td><td>美國國會換屆期限</td><td>S.6088 口袋否決最終觀察日</td></tr>
+              <tr><td><b>2027/01/15</b></td><td>五大無人載具標案開標</td><td>合計 1,383.92 億元</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>均線位置對照表（官方收盤核對）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指數 / 均線</th><th>參考位置 / 狀態</th><th>相對收盤</th></tr></thead>
+            <tbody>
+              <tr><td>加權收盤（12/23）</td><td><b>37,271.13 點</b></td><td>失守 38,000・距低 8 點</td></tr>
+              <tr><td>加權 5 日 / 10 日線</td><td>均已跌破（位於下方）</td><td>反彈格局轉弱，測 36,947 缺口</td></tr>
+              <tr><td>加權月線（MA20）</td><td>約 39,032.69（12/22 口徑）</td><td>連二日收於月線下方</td></tr>
+              <tr><td>櫃買收盤（12/23）</td><td><b>289.94 點</b></td><td>−4.63%，重破 300 大關</td></tr>
+              <tr><td>櫃買月線（MA20）</td><td><b>300.94 點</b></td><td><span class="dn">跌破 −11.00 點</span>（風控 +1 分）</td></tr>
+              <tr><td>櫃買季線（MA60）</td><td><b>344.34 點</b></td><td><span class="dn">跌破 −54.40 點</span>（風控 +2 分）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>證據分級：A、B、C</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>級別</th><th>項目</th><th>說明與限制</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag tag-up">[A] 官方</span></td><td>指數／法人／期貨／台幣</td><td>TWSE/TPEx/TAIFEX/央行 16:00 正式收盤</td></tr>
+              <tr><td><span class="tag tag-up">[A] 官方</span></td><td>國安基金修法 / S.6088</td><td>立院財委會初審 1 兆；美國參院全票、眾院 331:0</td></tr>
+              <tr><td><span class="tag tag-up">[A] 官方</span></td><td>美國 11 月 PCE / GDP</td><td>BEA 21:30 公布核心月增 +0.2% / 年增 3.4%、GDP 4.3%</td></tr>
+              <tr><td><span class="tag tag-b">[B] 機構</span></td><td>分點／35 份券商／外電</td><td>籌碼獵人 19:03（獲利榜停 12/22）；標普降輝達；小摩修 CoWoS</td></tr>
+              <tr><td><span class="tag tag-y">[C] 估算</span></td><td>口袋否決 / 融資推估</td><td>川普稱「再看看」未定案；12/23 融資待結算不臆測</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">2026-12-23 每日台股收盤盤勢戰情室 v2.0（Antigravity 雙軌完整版）｜離線單檔 HTML・零外部 CDN・紅漲綠跌・全面去識別化，非投資建議</div>
+</div>
+
+<div class="modal" id="posterModal">
+  <img id="modalImg" src="./summary-9x16.png" onerror="this.onerror=null;this.src='./00_總表_20261223_台股重挫1396點失守三萬八_全局一圖看懂.png'" alt="9:16 全局總表放大" />
+  <div style="display:flex;gap:10px">
+    <a class="btn btn-amber" href="./summary-9x16.png" download="20261223_台股全局總表_9x16.png">⬇ 下載高畫質 PNG</a>
+    <button class="btn" id="btnCloseModal" type="button">✕ 關閉</button>
+  </div>
+</div>
+
+<script>
+const DEEP_CHAPTERS = [{"title": "00｜黃金開場鉤子與昨日預判計分板", "start_sec": 1.98, "start_mmss": "00:02"}, {"title": "01｜籌碼偵探社：外資買百億真相與19點07分點揭密", "start_sec": 199.9, "start_mmss": "03:20"}, {"title": "02｜盤面冰火戰：九千金跌停、S.6088法案與國安基金一兆修法", "start_sec": 597.4, "start_mmss": "09:57"}, {"title": "03｜券商打架現場：信驊目標價差兩倍與長廣沛亨腰斬秀", "start_sec": 818.06, "start_mmss": "13:38"}, {"title": "04｜今晚PCE決戰、明日三條紅綠線與睡前三個數字", "start_sec": 1019.19, "start_mmss": "16:59"}];
+const QUICK_CHAPTERS = [{"title": "00｜開場鉤子與今日一句定調", "start_sec": 1.98, "start_mmss": "00:02"}, {"title": "01｜最大籌碼反差與國安基金兆元修法", "start_sec": 49.67, "start_mmss": "00:50"}, {"title": "02｜明天開盤前只要記住這三個數字", "start_sec": 150.65, "start_mmss": "02:31"}];
+const LINE_COPY_TEXT = `12/23（三）台股收盤＋21:30 美國 PCE 開獎更新！今天加權一路殺收 37,271 點、重挫 1,396 點失守三萬八，上市櫃 55 檔跌停（含 9 檔千金股），櫃買摔 4.63%，OTC 風控急跳到 9 分極端空頭。但反差很大：韓日股都收紅、新台幣收升 2.4 分，外資上市還買超 103.9 億元！
+
+① 籌碼真相：外資大接華南、中信、兆豐金合計 34.5 萬張，同步砍 ETF 與電子股；不過台指期淨空單大減 6,563 口到 98,603 口（破十萬口），無恐慌匯出。砸盤主力是投信（上市賣 77 億）、自營（賣 59 億）與融資踩踏；好在金管會自 11/24 已將追繳門檻降至 120%，120%～130% 具緩衝（12/23 融資待結算）。
+
+② 冰火與政策：美國 S.6088 晶片管制法案過關加輝達遭降評，創意、世芯、信驊、景碩、南電、智邦全數跌停；生技（藥華藥飆 9%、美時獲 FDA 藥證）、中磊與廣達逆勢收紅。立院今天初審通過國安基金修法，上限倍增至 1 兆元。
+
+③ 21:30 美國開獎與明日 12/24：剛公布的 11 月核心 PCE 月增 +0.2%（踩過喘息線，年增 3.4%）、Q3 GDP 終值 4.3%，解除通膨爆表警報，美股期貨小紅止穩！今晚續盯美股費半與 ADR，明天看加權守 37,000、站 37,500（跌停 ≤10 家）及外資空單降破 95,000 口。週五台美股休市，守紀律喔！純屬盤勢交流，非投資建議。`;
+const STOCKS = [{"code": "2330", "name": "台積電", "cat": "半導體", "close": "2,065.00", "chg": "-3.73%", "val": "539.75 億", "dir": "dn", "inst": "臺銀+2,348張｜賣前五全外資", "note": "開 2,125 / 低 2,060，精準落盤前區間下緣。臺銀證券連兩日買超第一(+2,348張/48.8億)，賣超前五全外資(小摩 -2,914張/大摩 -2,170張)，均價 2,075~2,107 高於收盤。", "cond": "明日：守 2,050 且收復 2,100 偏強；收破 2,030 轉弱。"}, {"code": "2454", "name": "聯發科", "cat": "半導體", "close": "3,510.00", "chg": "-5.90%", "val": "314.80 億", "dir": "dn", "inst": "臺銀+699張｜前五賣全本土", "note": "開平 3,730 後重摔逾半根，跌幅大於加權。臺銀證券獨撐 +699 張(24.9億)，但賣超前五全本土；富邦總(-11.2億)/國泰總(-4.6億)連兩日擴大賣出。", "cond": "明日：收復 3,580 止穩；跌破 3,450 續探。"}, {"code": "3711", "name": "日月光投控", "cat": "半導體", "close": "496.50", "chg": "-6.32%", "val": "81.50 億", "dir": "dn", "inst": "先進封裝情緒殺估值", "note": "失守 500 元整數關卡。小摩兩年來首度下修 CoWoS 需求預估（估 2028 先進封裝增量逾 6 成轉 OSAT），短線先反映情緒殺估值。", "cond": "明日：守 490 站回 500 轉穩；破 480 續弱。"}, {"code": "2449", "name": "京元電子", "cat": "半導體", "close": "162.50", "chg": "-4.41%", "val": "—", "dir": "dn", "inst": "封測族群隨盤調節", "note": "受先進封裝測試族群情緒拖累，但跌幅明顯小於前段 IC 設計與載板，後續追蹤測試時間與產能利用率。", "cond": "明日：守 160 觀察測試需求能否承接。"}, {"code": "2303", "name": "聯電", "cat": "半導體", "close": "82.10", "chg": "-4.42%", "val": "—", "dir": "dn", "inst": "外-24,383張 / 投+20,400張", "note": "16:30 土洋激烈對作：外資大賣 -24,383 張，投信逢低大買 +20,400 張力扛（12/22 主動式 ETF 00981A 曾大賣聯電 14.1 億）。", "cond": "明日：觀察 81 元支撐與投信是否續接。"}, {"code": "2379", "name": "瑞昱", "cat": "半導體", "close": "逆勢收紅", "chg": "+0.71%", "val": "網通IC", "dir": "up", "inst": "國泰總買 +1.45 億", "note": "IC 設計族群少數逆勢走揚，避開 AI 雲端出口管制直擊，獲防禦資金承接（惟富邦新店賣 -1.96 億）。", "cond": "明日：觀察網通 IC 相對大盤超額續航。"}, {"code": "6223", "name": "旺矽", "cat": "半導體", "close": "上櫃重挫", "chg": "-9.9%", "val": "上櫃", "dir": "dn", "inst": "外+16.46億 / 投-10.23億", "note": "測試介面高價股遭投信大砍 -10.23 億元、外資逆勢大買 +16.46 億元，呈現土洋極端對作卻收近跌停。", "cond": "明日：觀察外資續接能否止住跌停賣壓。"}, {"code": "6510", "name": "精測", "cat": "半導體", "close": "上櫃跌停", "chg": "-10.0%", "val": "上櫃", "dir": "dn", "inst": "外+4.28億 / 投-4.34億", "note": "上櫃測試介面代表股亮燈跌停，外資逢低承接與投信調節幾乎一比一對作；留意 12/29 桃園法說／拜訪動向。", "cond": "明日：必須打開跌停才能緩和測試族群情緒。"}, {"code": "3443", "name": "創意", "cat": "千金ASIC", "close": "6,030.00", "chg": "-10.00%", "val": "133.91 億", "dir": "dn", "inst": "國泰總賣 -3.07 億", "note": "爆百億跌停（-670 元）。美國 S.6088 法案將遠端算力與晶片納管，雖公司估受影響營收最多約 3%，但市場重估長期 TAM。", "cond": "明日：必須打開跌停且不再鎖死，否則高價股續震盪。"}, {"code": "3661", "name": "世芯-KY", "cat": "千金ASIC", "close": "4,200.00", "chg": "-9.97%", "val": "135.60 億", "dir": "dn", "inst": "富邦新店賣 -9.22 億", "note": "開盤不到 1 小時即打入跌停鎖死(-465 元)。19:07 分點顯示富邦-新店單日大砍 -9.22 億元(昨 -1.1 億)，續賣大幅擴大。", "cond": "明日：與創意同步觀察開板與否，至少一檔收紅較佳。"}, {"code": "5274", "name": "信驊", "cat": "千金ASIC", "close": "跌停(-1,180)", "chg": "-10.00%", "val": "上櫃", "dir": "dn", "inst": "外資投信同賣 -1.94 億", "note": "股王亮燈跌停，一張帳面跌 118 萬！券商打架：永豐 16,650 / 美系 22,000 vs 瑞銀 10,000（EPS 相近差 2.2 倍）。", "cond": "明日：開盤不續鎖跌停且收紅；再跌 >5% 留意高價股踩踏。"}, {"code": "3529", "name": "力旺", "cat": "千金ASIC", "close": "上櫃走弱", "chg": "—", "val": "上櫃", "dir": "warn", "inst": "外-20.94億 / 投+8.43億", "note": "上櫃 IP 高價指標，延續土洋劇烈對作：投信買超 +8.43 億力扛（富邦新店/國泰總同步淨買），外資大倒 -20.94 億。", "cond": "明日：緊盯投信護盤是否續力抵消外資賣壓。"}, {"code": "3037", "name": "欣興", "cat": "載板CCL", "close": "532.00", "chg": "-9.22%", "val": "172.70 億", "dir": "dn", "inst": "投信帳損 -19.0%(-171億)", "note": "ABF 連兩日重殺，跌破庫藏股均價。12/22 散戶逆勢融資攤平 +821 張遭套牢；所幸金管會追繳門檻現為 120% 具緩衝。", "cond": "明日：三雄皆不再跌停且欣興守 510 為止血門檻。"}, {"code": "3189", "name": "景碩", "cat": "載板CCL", "close": "354.50", "chg": "-9.91%", "val": "91.95 億", "dir": "dn", "inst": "美銀目標價 1,000→800", "note": "美銀維持買進但目標價由 1,000 下修至 800（CCL/ABF 供需逆風），今日亮燈跌停鎖收當日低點。", "cond": "明日：觀察開板與否及 350 元整數關卡。"}, {"code": "8046", "name": "南電", "cat": "載板CCL", "close": "445.00", "chg": "-9.92%", "val": "49.00 億", "dir": "dn", "inst": "投信帳損 -47%｜富邦賣8.4億", "note": "跌停 -49 元。投信帳損最深載板(-47.0% / -179 億，已減碼 48%)，加上富邦總公司淨賣南電 -8.4 億。", "cond": "明日：三雄若仍有兩檔跌停則警報未除。"}, {"code": "2383", "name": "台光電", "cat": "載板CCL", "close": "3,090.00", "chg": "-8.85%", "val": "137.29 億", "dir": "dn", "inst": "ETF 賣超王(-16.6億/12-22)", "note": "連兩日重挫(-300 元)。12/22 主動式 ETF(00409A/00981A)大砍 -16.61 億為單日賣超王，今日續弱。", "cond": "明日：守住 3,000 元整數關卡。"}, {"code": "6274", "name": "台燿", "cat": "載板CCL", "close": "上櫃跌停", "chg": "-10.0%", "val": "維持率警戒", "dir": "dn", "inst": "12/22 維持率 129%", "note": "12/22 推估維持率已逼近 129%，今日隨 CCL/載板重挫亮燈跌停，留意 120% 追繳線邊緣融資籌碼變化。", "cond": "明日：觀察跌停能否打開與融資減肥。"}, {"code": "2345", "name": "智邦", "cat": "網通資安", "close": "1,495.00", "chg": "-9.94%", "val": "107.76 億", "dir": "dn", "inst": "美系維持目標價 2,255", "note": "連兩日跌停(-165 元)，儘管昨日已澄清實體管制別名烏龍、美系外資維持 2,255 目標價，仍遭籌碼踩踏。", "cond": "明日：觀察是否率先打開跌停反映基本面。"}, {"code": "2308", "name": "台達電", "cat": "AI硬體光通", "close": "990.00", "chg": "-6.60%", "val": "116.98 億", "dir": "dn", "inst": "失守千元整數大關", "note": "重挫 70 元失守千元大關，受高權重 AI 電源指標與電子系統性調節拖累。", "cond": "明日：能否迅速站回 1,000 元心理關卡。"}, {"code": "3017", "name": "奇鋐", "cat": "AI硬體光通", "close": "2,115.00", "chg": "-9.81%", "val": "59.80 億", "dir": "dn", "inst": "投信前三大重倉(-16.1%)", "note": "投信前三大重倉股（11 月權重 5.64%，帳損 -16.1% / -138 億），遭遇年終停損減碼與富邦/國泰總公司調節。", "cond": "明日：留意投信賣壓是否減緩、不再鎖跌停。"}, {"code": "6442", "name": "光聖", "cat": "AI硬體光通", "close": "889.00", "chg": "-9.93%", "val": "14.81 億", "dir": "dn", "inst": "美股 COHR/LITE 重挫拖累", "note": "受隔夜美股 Coherent -12.62%、Lumentum -8.12% 崩跌拖累，與聯亞、華星光、波若威同步跌停。", "cond": "明日：先看今晚美股光通訊 COHR/LITE 能否止跌。"}, {"code": "3450", "name": "聯鈞", "cat": "AI硬體光通", "close": "248.50", "chg": "-9.96%", "val": "—", "dir": "dn", "inst": "矽光子族群集體跌停", "note": "矽光子重災區亮燈跌停，融資壓力股族群連鎖停損。", "cond": "明日：觀察光通訊族群是否收斂跌停家數。"}, {"code": "3363", "name": "上詮", "cat": "AI硬體光通", "close": "上櫃警戒", "chg": "弱勢", "val": "維持率 117%", "dir": "dn", "inst": "12/22 維持率低於 120%", "note": "高融資風險指標股！12/22 推估維持率已低至 117%，低於金管會 120% 追繳門檻，須高度留意斷頭去槓桿餘波。", "cond": "明日：未止跌前嚴禁盲目攤平高融資光通訊。"}, {"code": "6588", "name": "東典光電", "cat": "AI硬體光通", "close": "逆勢漲停", "chg": "+10.0%", "val": "超額+13.6%", "dir": "up", "inst": "光通極少數逆勢亮點", "note": "在矽光子全面跌停潮中逆勢亮燈漲停（超額報酬 +13.6 個百分點），屬個別籌碼強勢突圍。", "cond": "明日：留意族群氣氛不佳下之隔日沖波動。"}, {"code": "2317", "name": "鴻海", "cat": "ODM機器人", "close": "219.50", "chg": "-2.66%", "val": "—", "dir": "dn", "inst": "永豐金掃 +10,550 張", "note": "相對大盤抗跌(+0.95 百分點)。19:07 分點顯示永豐金單點狂掃 +10,550 張(約 23.2 億)，與美林/高盛翻賣對撞。", "cond": "明日：觀察 218~220 元區間防守與永豐金是否續買。"}, {"code": "2382", "name": "廣達", "cat": "ODM機器人", "close": "289.50", "chg": "+1.05%", "val": "61.67 億", "dir": "up", "inst": "投信大買 +15,400 張", "note": "AI ODM 少數逆勢翻紅！投信大買 +15,400 張力扛（先前帳損最深 -15.1%/-231 億，跌破後仍持續加碼）。", "cond": "明日：守 285 且量增續漲；跌破 282 轉弱。"}, {"code": "6669", "name": "緯穎", "cat": "ODM機器人", "close": "1,545.00", "chg": "-4.92%", "val": "—", "dir": "dn", "inst": "12/22 新破投信成本", "note": "12/22 新跌破投信成本線，今日遭 AI 伺服器族群連帶拖累續跌。", "cond": "明日：留意投信是否接力回補守 1,500 關卡。"}, {"code": "2049", "name": "上銀", "cat": "ODM機器人", "close": "379.00", "chg": "-7.79%", "val": "—", "dir": "dn", "inst": "昨融資追價 +716 張套牢", "note": "昨日大漲 7.45% 吸引融資追價 +716 張，今日補跌全數套牢；所羅門、新代、大銀微系統皆跌停。", "cond": "明日：觀察前低 372 元支撐與融資變化。"}, {"code": "2634", "name": "漢翔", "cat": "金融傳產", "close": "56.90", "chg": "+0.53%", "val": "軍工防禦", "dir": "up", "inst": "相對大盤 +4.14%", "note": "受國防預算與 1/15 五大無人載具 1,383.9 億標案支撐，相對大盤明顯抗跌（國泰評等中立 64.2）。", "cond": "明日：守 55~56 區間觀察軍工資金延續性。"}, {"code": "6446", "name": "藥華藥", "cat": "生技醫療", "close": "1,445.00", "chg": "+9.06%", "val": "159.80 億", "dir": "up", "inst": "凱基目標價 1,575→1,925", "note": "生技避風港爆量飆漲！凱基維持增加持股、目標價 1,575→1,925（35×2027F EPS 55），11 月營收 31.37 億連五創高。", "cond": "明日：不吞長黑且守 1,400 為強勢指標。"}, {"code": "1795", "name": "美時", "cat": "生技醫療", "close": "183.00", "chg": "+1.39%", "val": "3.64 億", "dir": "up", "inst": "LP757 獲 US FDA 最終藥證", "note": "盤前 06:44 公告 LP757 獲 US FDA 最終藥證，盤中衝 185.5 逆勢收紅。券商分歧：凱基看 500 vs 統一上調至 225。", "cond": "明日：守 180 元且不跌破今日開盤價。"}, {"code": "6550", "name": "北極星藥業-KY", "cat": "生技醫療", "close": "逆勢漲停", "chg": "+10.0%", "val": "超額+13.6%", "dir": "up", "inst": "生技類股 +4.36% 領漲", "note": "生技醫療類股今天大漲 +4.36% 居上市最強，北極星藥業-KY 亮燈漲停領攻避險情緒。", "cond": "明日：觀察生技族群是否出現輪動或高檔震盪。"}, {"code": "6472", "name": "保瑞", "cat": "生技醫療", "close": "逆勢上漲", "chg": "+4.6%", "val": "超額+8.3%", "dir": "up", "inst": "資金轉進防禦生技", "note": "CDMO 生技權值股明顯受惠電子資金避險外溢，大盤重挫下跑贏加權 8.3 個百分點。", "cond": "明日：追蹤量能能否溫和續增。"}, {"code": "5388", "name": "中磊", "cat": "網通資安", "close": "102.00", "chg": "+9.44%", "val": "—", "dir": "up", "inst": "外資大買 +22,087 張", "note": "網通逆勢大漲，外資大買 +22,087 張（超額報酬 +13.05 個百分點），通過標準版個股觀察。", "cond": "明日：守住百元整數關卡觀察資金擴散。"}, {"code": "3596", "name": "智易", "cat": "網通資安", "close": "逆勢大漲", "chg": "+9.8%", "val": "超額+13.4%", "dir": "up", "inst": "網通防禦雙箭頭", "note": "與中磊同步強彈，成為今日避開晶片出口管制恐慌的資金避風港代表。", "cond": "明日：觀察網通族群能否延續強於大盤。"}, {"code": "7765", "name": "中華資安", "cat": "網通資安", "close": "逆勢漲停", "chg": "+9.9%", "val": "超額+13.5%", "dir": "up", "inst": "資安防禦題材發酵", "note": "大盤急殺下亮燈漲停；市場調查逾 55% 參與者將網路攻擊列為明年三大風險之一，帶動資安能見度。", "cond": "明日：留意短線急漲後追價風險。"}, {"code": "6285", "name": "啟碁", "cat": "網通資安", "close": "逆勢收紅", "chg": "+0.89%", "val": "網通", "dir": "up", "inst": "富邦總買 +11.6 億", "note": "獲富邦總公司單日淨買 +11.6 億元（昨 +0.2 億，大幅放大），凱基-三多同步淨買 +1.2 億，抗跌力強。", "cond": "明日：觀察總公司買盤能否連續。"}, {"code": "2891", "name": "中信金", "cat": "金融傳產", "close": "55.20", "chg": "+0.18%", "val": "117.33 億", "dir": "up", "inst": "外+110,098張 / 投-13.3萬張", "note": "00919 換股剔除標的，投信狂倒約 13.3 萬張、外資大接 +110,098 張，逆勢守穩紅盤。", "cond": "明日：守 54.5 觀察換股結束後承接力道。"}, {"code": "6505", "name": "台塑化", "cat": "金融傳產", "close": "逆勢收紅", "chg": "+1.8%", "val": "超額+5.4%", "dir": "up", "inst": "外-27,021張 / 投+28,400張", "note": "土洋完全反向對敲：外資賣超 2.7 萬張，投信大買 2.84 萬張居買超第一，油價 88~91 美元區間支撐傳產避險。", "cond": "明日：留意布蘭特油價與換股波動。"}, {"code": "9802", "name": "鈺齊-KY", "cat": "金融傳產", "close": "逆勢大漲", "chg": "+8.4%", "val": "超額+12.0%", "dir": "up", "inst": "製鞋逆勢突出", "note": "非電避風港，惟統一將 2027 EPS 由 7.65 下修至 5.17、目標價 67，須防題材與獲利修正背離。", "cond": "明日：慎防短線急拉後面臨基本面檢驗。"}];
+const VAL_MODELS = [{"code": "5274", "name": "信驊", "close": 10620, "closeNote": "12/23 跌停價推估（前收 11,800 −1,180）", "epsMin": 260, "epsMax": 420, "epsStep": 1, "epsDef": 333, "peMin": 25, "peMax": 65, "peStep": 1, "peDef": 50, "rangeNote": "2027F 券商目標價：瑞銀 10,000（中立）｜永豐 16,650（50×333）｜美系 22,000（12 月初）"}, {"code": "6446", "name": "藥華藥", "close": 1445, "closeNote": "12/23 收盤 1,445 元（+9.06%）", "epsMin": 40, "epsMax": 70, "epsStep": 1, "epsDef": 55, "peMin": 18, "peMax": 45, "peStep": 1, "peDef": 35, "rangeNote": "2027F 券商參考：凱基調升 1,575→1,925（35×2027F EPS 55）"}, {"code": "7795", "name": "長廣", "close": 225.5, "closeNote": "12/22 報告基準收盤 225.5 元", "epsMin": 12, "epsMax": 24, "epsStep": 0.5, "epsDef": 18, "peMin": 10, "peMax": 30, "peStep": 1, "peDef": 15, "rangeNote": "2027E 券商參考：國泰維持買進但 540→266（15×18.03 應為 270.45，全文未說明原因）"}, {"code": "6291", "name": "沛亨", "close": 227, "closeNote": "12/22 報告基準收盤 227 元", "epsMin": 12, "epsMax": 24, "epsStep": 0.5, "epsDef": 16.5, "peMin": 10, "peMax": 26, "peStep": 1, "peDef": 15, "rangeNote": "2027F 券商參考：統一降評中立 600→250（原 EPS 23.5 下修至 16.44）"}];
+
+const DEEP_SRC_FALLBACK = "./每日投資科技筆記_2026-12-23_重挫1396點內資多殺多與外資逆買百億.mp3";
+const QUICK_SRC_FALLBACK = "./每日投資科技筆記_2026-12-23_3分鐘快報_重挫1396點失守三萬八.mp3";
+let curTrack = "deep";
+
+const pod = document.getElementById("podAudio");
+const chBar = document.getElementById("chapterBar");
+const dlAudio = document.getElementById("dlAudio");
+
+pod.addEventListener("error", () => {
+  const fb = curTrack === "deep" ? DEEP_SRC_FALLBACK : QUICK_SRC_FALLBACK;
+  if (!pod.dataset.triedFb) {
+    pod.dataset.triedFb = "1";
+    pod.src = fb;
+    dlAudio.href = fb;
+    pod.load();
+  }
+});
+
+function renderChapters(list) {
+  chBar.innerHTML = list.map(c =>
+    `<button class="chip" type="button" onclick="pod.currentTime=${c.start_sec};pod.play().catch(()=>{});">${c.start_mmss} ${c.title}</button>`
+  ).join("");
+}
+
+document.getElementById("trkDeep").onclick = function() {
+  curTrack = "deep"; delete pod.dataset.triedFb;
+  this.classList.add("active"); document.getElementById("trkQuick").classList.remove("active");
+  pod.src = "./podcast.mp3"; dlAudio.href = "./podcast.mp3"; pod.load();
+  renderChapters(DEEP_CHAPTERS); pod.play().catch(()=>{});
+};
+document.getElementById("trkQuick").onclick = function() {
+  curTrack = "quick"; delete pod.dataset.triedFb;
+  this.classList.add("active"); document.getElementById("trkDeep").classList.remove("active");
+  pod.src = "./podcast_quick.mp3"; dlAudio.href = "./podcast_quick.mp3"; pod.load();
+  renderChapters(QUICK_CHAPTERS); pod.play().catch(()=>{});
+};
+document.querySelectorAll("[data-rate]").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-rate]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); pod.playbackRate = parseFloat(b.dataset.rate);
+  });
+});
+document.getElementById("btnToggleAudio").onclick = () => {
+  document.getElementById("audioDrawer").classList.toggle("open");
+};
+renderChapters(DEEP_CHAPTERS);
+
+document.getElementById("btnCopyLine").addEventListener("click", async function() {
+  try {
+    await navigator.clipboard.writeText(LINE_COPY_TEXT);
+    const old = this.textContent; this.textContent = "✅ 已複製 LINE 文案";
+    setTimeout(() => this.textContent = old, 1800);
+  } catch (e) {
+    alert("請長按或開啟 LINE 文案檔複製");
+  }
+});
+
+const modal = document.getElementById("posterModal");
+["btnOpenPoster", "btnOpenPoster2", "posterThumb"].forEach(id => {
+  document.getElementById(id)?.addEventListener("click", () => modal.classList.add("open"));
+});
+document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    document.getElementById("audioDrawer").classList.remove("open");
+  });
+});
+
+// 估值雙滑桿（EPS × 本益比）
+let curVm = VAL_MODELS[0];
+const valTabs = document.getElementById("valTabs");
+const rngEps = document.getElementById("rngEps");
+const rngPe = document.getElementById("rngPe");
+
+function updateVmCalc() {
+  const eps = parseFloat(rngEps.value);
+  const pe = parseFloat(rngPe.value);
+  const calc = eps * pe;
+  const pct = ((calc / curVm.close) - 1) * 100;
+  document.getElementById("lblEps").textContent = eps + " 元";
+  document.getElementById("lblPe").textContent = pe + " 倍";
+  document.getElementById("vmCalc").textContent = Math.round(calc).toLocaleString() + " 元";
+  const dEl = document.getElementById("vmDiff");
+  dEl.textContent = "對照現價 " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
+  dEl.className = "tag " + (pct >= 0 ? "tag-up" : "tag-dn");
+}
+
+function selectVm(code) {
+  curVm = VAL_MODELS.find(x => x.code === code) || VAL_MODELS[0];
+  valTabs.innerHTML = VAL_MODELS.map(m =>
+    `<button class="chip ${m.code === curVm.code ? "active" : ""}" type="button" data-vm="${m.code}">${m.code} ${m.name}</button>`
+  ).join("");
+  valTabs.querySelectorAll("[data-vm]").forEach(b => {
+    b.onclick = () => selectVm(b.dataset.vm);
+  });
+  document.getElementById("vmTitle").textContent = curVm.code + " " + curVm.name;
+  document.getElementById("vmCloseNote").textContent = curVm.closeNote;
+  document.getElementById("vmRangeNote").textContent = curVm.rangeNote;
+  rngEps.min = curVm.epsMin; rngEps.max = curVm.epsMax; rngEps.step = curVm.epsStep; rngEps.value = curVm.epsDef;
+  rngPe.min = curVm.peMin; rngPe.max = curVm.peMax; rngPe.step = curVm.peStep; rngPe.value = curVm.peDef;
+  updateVmCalc();
+}
+rngEps.addEventListener("input", updateVmCalc);
+rngPe.addEventListener("input", updateVmCalc);
+selectVm(VAL_MODELS[0].code);
+
+// 40 檔個股查核器
+const cats = ["全部", "半導體", "千金ASIC", "載板CCL", "AI硬體光通", "ODM機器人", "生技醫療", "網通資安", "金融傳產"];
+let activeCat = "全部";
+let selectedCode = STOCKS[0].code;
+const catBox = document.getElementById("catFilters");
+const stkBody = document.getElementById("stkBody");
+const stkDetail = document.getElementById("stkDetail");
+const stkSearch = document.getElementById("stkSearch");
+
+function renderCatChips() {
+  catBox.innerHTML = cats.map(c =>
+    `<button class="chip ${c === activeCat ? "active" : ""}" type="button" data-cat="${c}">${c}</button>`
+  ).join("");
+  catBox.querySelectorAll("[data-cat]").forEach(b => {
+    b.onclick = () => { activeCat = b.dataset.cat; renderCatChips(); renderStocks(); };
+  });
+}
+
+function renderDetail(s) {
+  if (!s) return;
+  const cls = s.dir === "up" ? "up" : (s.dir === "dn" ? "dn" : "warn");
+  stkDetail.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="font-size:17px;font-weight:900">${s.code} ${s.name} <span class="tag tag-b">${s.cat}</span></div>
+      <div style="font-size:17px;font-weight:900" class="${cls}">${s.close}（${s.chg}）</div>
+    </div>
+    <div style="margin-top:6px;font-size:13px;color:var(--amber)"><b>籌碼 / 關鍵指標</b>：${s.inst}</div>
+    <div style="margin-top:6px;font-size:13.5px;color:var(--text)">${s.note}</div>
+    <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd);font-size:13px;color:#fde68a"><b>${s.cond}</b></div>
+  `;
+}
+
+function renderStocks() {
+  const q = stkSearch.value.trim().toLowerCase();
+  const list = STOCKS.filter(s => {
+    const okCat = activeCat === "全部" || s.cat === activeCat;
+    const okQ = !q || s.code.includes(q) || s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q) || s.inst.toLowerCase().includes(q) || s.note.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+  stkBody.innerHTML = list.map(s => {
+    const cls = s.dir === "up" ? "up" : (s.dir === "dn" ? "dn" : "warn");
+    return `<tr class="stk-row ${s.code === selectedCode ? "sel" : ""}" data-code="${s.code}">
+      <td style="white-space:nowrap"><b>${s.code}</b> ${s.name}<br><span style="font-size:11px;color:var(--muted)">${s.cat}</span></td>
+      <td style="white-space:nowrap">${s.close}</td>
+      <td class="${cls}" style="white-space:nowrap"><b>${s.chg}</b></td>
+      <td style="font-size:12px;color:var(--muted)">${s.inst}</td>
+    </tr>`;
+  }).join("");
+  stkBody.querySelectorAll("tr.stk-row").forEach(tr => {
+    tr.onclick = () => {
+      selectedCode = tr.dataset.code;
+      renderStocks();
+      renderDetail(STOCKS.find(x => x.code === selectedCode));
+    };
+  });
+}
+stkSearch.addEventListener("input", renderStocks);
+renderCatChips();
+renderStocks();
+renderDetail(STOCKS[0]);
+</script>
+</body>
+</html>
